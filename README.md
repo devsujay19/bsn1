@@ -1,134 +1,61 @@
-# InfoVibex Trader — Official Brand & Market Intelligence Platform
+# InfoVibex Edge
 
-> **Official Brand Tagline:** *"We trade, we build worth."*  
-> **Brand Ethos:** *"Plan your trade, trade your plan"*
+Market information, manually published daily levels, a historical mapping audit, and community links.
 
-**InfoVibex Trader** is an international-grade financial trading authority and market intelligence platform. Engineered with a sophisticated dark trading-terminal aesthetic, the platform showcases the proprietary **Nifty Trend Lock™** methodology, daily institutional market levels, historical performance audits, educational trade mappings, and VIP membership onboarding.
+## Stack
 
----
+- Next.js App Router and TypeScript
+- Firebase Web SDK for public daily-level and market-update reads
+- Firebase Admin SDK for protected admin writes and optional data migration
+- Recharts for published, recorded mapping outcomes
 
-## 1. Technology Stack
+## Firebase setup
 
-- **Framework:** Next.js 14 (App Router)
-- **Language:** TypeScript 5.7+
-- **Styling:** Tailwind CSS 3.4 with bespoke dark luxury palette & glassmorphism
-- **Animations:** Framer Motion 11
-- **Icons:** Lucide React
-- **Charting & Analytics:** Recharts
-- **Forms & Validation:** React Hook Form + Zod
-- **Backend & Database:** Supabase PostgreSQL with Row Level Security (RLS)
+1. Copy `.env.example` to `.env.local` and set the Firebase Web App values from Firebase Console → Project settings → Your apps.
+2. Set `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL`, and `FIREBASE_ADMIN_PRIVATE_KEY` from a Firebase service account. These are server-only. Grant that service account permission to read and write Firestore.
+3. Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a random `ADMIN_SESSION_SECRET` of at least 32 characters in `.env.local`. Production sign-in requires an admin password of at least 16 characters; the local test password is intentionally too weak for production.
+4. In Firebase Console → Firestore Database → Rules, publish the rules from `firestore.rules`. They permit public reads only for records with `status: "published"` and prohibit browser writes; admin writes go through the protected server API.
+5. Start the app with `npm run dev` and open `/admin`.
 
----
+The admin panel can create, edit, publish, archive, and delete daily levels and market updates, and view/delete contact form submissions in the private `contact_enquiries` collection. Public contact submissions are validated and saved through the server API; browser access to the collection remains denied by Firestore rules. Extra support/resistance levels and custom fields use simple add/remove rows rather than requiring JSON entry. The admin panel uses an HTTP-only signed session cookie; credentials and Firebase Admin keys are never sent to the browser. Direct Firestore Console edits remain supported. Public reads query for published records and sort locally, so no composite indexes are required.
 
-## 2. Project Architecture
+## Adding a daily level
 
-```
-portfolio/
-├── app/
-│   ├── layout.tsx              # Root layout with SEO & OpenGraph metadata
-│   ├── page.tsx                # Master landing experience
-│   ├── globals.css             # Dark terminal styling, glassmorphism, scrollbars
-│   ├── admin-demo/
-│   │   └── page.tsx            # Demonstration trading management console
-│   ├── privacy/
-│   │   └── page.tsx            # Comprehensive privacy policy
-│   └── terms/
-│       └── page.tsx            # Statutory terms & risk disclosures
-├── components/
-│   ├── Navbar.tsx              # Sticky navigation with mobile drawer & brand badge
-│   ├── Hero.tsx                # High-impact hero, animated market charts, counter stats
-│   ├── DailyLevels.tsx         # Daily Nifty 50 market intelligence dashboard
-│   ├── Performance.tsx         # Nifty Trend Lock methodology audit & monthly chart
-│   ├── TradeMappings.tsx       # Visual trade gallery with interactive blueprint modals
-│   ├── About.tsx               # Brand principles (Analysis, Strategy, Risk Management)
-│   ├── VIPMembership.tsx       # VIP tier presentation & admissions vetting
-│   ├── Community.tsx           # Free Community vs VIP Community with status checks
-│   ├── ContactForm.tsx         # Backend-functional contact form with Supabase RLS
-│   ├── FAQ.tsx                 # Interactive accordion with statutory risk warnings
-│   └── Footer.tsx              # Multi-column footer & legal disclaimers
-├── lib/
-│   ├── config.ts               # Central brand configuration & community URLs
-│   ├── demo-data.ts            # Demonstration levels, audit records, and FAQs
-│   ├── supabase.ts             # Supabase client initialization & submission handler
-│   ├── validations.ts          # Zod validation schema with anti-spam honeypot
-│   └── utils.ts                # Tailwind CSS class merge utility
-├── public/
-│   └── images/
-│       └── infovibex-logo.jpg  # Official InfoVibex Trader brand logo
-└── supabase/
-    └── migrations/
-        └── 001_create_contact_submissions.sql  # Supabase PostgreSQL schema with RLS
+Create a document in the `daily_levels` collection. An auto-generated document ID is fine. Only these root fields are needed:
+
+- `title` (string): instrument name
+- `date` (string): `YYYY-MM-DD`
+- `status` (string): set to `published` to show the record
+- `marketData` is optional. Add only the fields you want to display, such as `market_bias` (`Bullish`, `Bearish`, `Sideways`, or `Neutral`), support/resistance, targets, and stop loss. If `market_bias` is omitted, the site displays `Neutral`.
+
+`description`, `notes`, `createdAt`, `updatedAt`, `publishedAt`, `version`, and author fields are optional; you do not need to create them manually. The admin panel sets timestamps automatically for records it saves. Use actual, verified market information. The website displays the latest 30 published documents.
+
+The public mapping audit and monthly returns are derived directly from published daily levels with recorded outcomes. Market updates can also be added to `market_updates` in Firestore; only published records are shown.
+
+To record a verified mapping result, edit the daily-level document's `marketData` map. Set `outcome_status` to `successful` or `unsuccessful` and add `actual_outcome`. For the monthly return chart, also set `realized_return_pct` to the verified percentage as a number; `result_points` is an optional numeric field. Pending records are excluded from the historical audit.
+
+To add a market update manually, create a document in `market_updates` with only `title` (string), `content` (string), `date` (`YYYY-MM-DD` string or Firestore Timestamp), and `status` set to `published`. `category` is optional and defaults to `Market update`; `createdAt`, `updatedAt`, and `publishedAt` are not needed. The admin panel fills timestamps automatically.
+
+WhatsApp and Telegram channel URLs are optional and configured with `NEXT_PUBLIC_WHATSAPP_URL` and `NEXT_PUBLIC_TELEGRAM_URL`. The app does not fetch external market prices or embed external market-data widgets. Firebase Storage is not used; reference charts can be linked by public HTTPS URL.
+
+## Existing Supabase data migration
+
+The optional migration utility exports existing Supabase data into a private JSON backup, then imports supported records into Firestore while preserving IDs, timestamps, publication states, and outcomes. It is idempotent and does not delete or modify source records.
+
+Use a private environment containing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and Firebase Admin credentials:
+
+```sh
+npm run migrate:supabase -- --export
+npm run migrate:supabase -- --import .\private-backups\supabase-export.json
 ```
 
----
+Keep the export private. Existing chart-image URLs are preserved as references; the script does not copy Storage objects or delete anything from Supabase. The Supabase project and source data remain untouched. Do not commit credentials or exported personal data.
 
-## 3. Quick Start & Development
+## Commands
 
-### Prerequisites
-- Node.js 18+ (tested on Node v26)
-- npm or pnpm
-
-### Installation
-```bash
-npm install
-```
-
-### Local Development Server
-```bash
+```sh
 npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Production Build & Launch
-```bash
 npm run build
-npm run start
 ```
 
----
-
-## 4. Supabase Backend Configuration (Contact Form)
-
-The **Contact Form** is the genuinely backend-connected feature. Submissions are securely dispatched to a PostgreSQL table named `contact_submissions`.
-
-### Step 1: Set Environment Variables
-Copy `.env.example` to `.env.local`:
-```bash
-cp .env.example .env.local
-```
-Add your project credentials from your [Supabase Project Settings -> API](https://app.supabase.com):
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
-```
-
-### Step 2: Execute Database Migration
-In your Supabase project dashboard, navigate to the **SQL Editor** and execute the script located at:
-`supabase/migrations/001_create_contact_submissions.sql`
-
-This migration creates:
-- The `public.contact_submissions` table.
-- Row Level Security (RLS) policies allowing public visitors to `INSERT` validated enquiries.
-- Explicit restrictions preventing unauthorized users from `SELECT`, `UPDATE`, or `DELETE`.
-- Administrative access reserved for trusted `service_role` credentials.
-
-> **Note on Unconfigured Environments:** If Supabase environment variables have not yet been provided, the interface displays an informative setup prompt and safely declines submissions rather than fabricating success.
-
----
-
-## 5. Functional vs Demonstration Features Breakdown
-
-| Feature | Status | Description |
-| :--- | :--- | :--- |
-| **Contact Form** | **Genuinely Functional** | Validated via Zod, dispatched to Supabase `contact_submissions` table with RLS security and anti-spam honeypot. |
-| **Daily Market Levels** | *Demonstration Data* | Illustrative intraday levels for layout evaluation; not connected to live NSE APIs. |
-| **Trend Lock Audit** | *Demonstration Data* | Metrics and win-rates calculated directly from a sample dataset; requires client-verified historical data before commercial launch. |
-| **Trade Mappings** | *Demonstration Data* | 6 visual case study cards with interactive modal blueprint inspection. |
-| **Community Links** | *Configurable Safe Mode* | Controlled via `lib/config.ts`. Until URLs are provided, links display a configuration modal to prevent broken navigation. |
-| **Admin Portal** (`/admin-demo`) | *Demonstration Only* | Mock management console allowing interactive testing of daily levels, performance logs, and community links in local memory. |
-
----
-
-## 6. Regulatory & Statutory Risk Notice
-
-Trading in equities, index derivatives (futures and options), and commodities carries substantial risk of capital loss. All analytical materials, sample performance statistics, and levels presented are solely for educational and technical demonstration purposes. InfoVibex Trader does not provide guaranteed returns or SEBI-registered investment advice.
+Market information and mapping outcomes are informational and do not guarantee future results. Trading involves risk of loss; this website does not provide financial, legal, tax, or investment advice.

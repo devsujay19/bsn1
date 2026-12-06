@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -9,11 +10,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "InfoVibex Trader | We trade, we build worth.",
+  title: "InfoVibex Edge | Decode the market. Master the Edge.",
   description:
     "Institutional market intelligence, disciplined trading insights, and proprietary Nifty Trend Lock analysis for strategic market participation.",
   keywords: [
-    "InfoVibex Trader",
+    "InfoVibex Edge",
     "Nifty Trend Lock",
     "Trading Intelligence",
     "Nifty 50 Levels",
@@ -21,34 +22,34 @@ export const metadata: Metadata = {
     "Financial Markets",
     "Institutional Order Flow",
   ],
-  authors: [{ name: "InfoVibex Trader" }],
-  creator: "InfoVibex Trader",
+  authors: [{ name: "InfoVibex Edge" }],
+  creator: "InfoVibex Edge",
   metadataBase: new URL("https://infovibextrader.com"),
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "https://infovibextrader.com",
-    title: "InfoVibex Trader — Precision Meets Market Intelligence",
-    description: "We trade, we build worth. Disciplined trading frameworks, daily market levels, and community.",
-    siteName: "InfoVibex Trader",
+    title: "InfoVibex Edge — Precision Meets Market Intelligence",
+    description: "Decode the market. Master the Edge. Market charts, published daily levels, and historical mapping outcomes.",
+    siteName: "InfoVibex Edge",
     images: [
       {
-        url: "/images/infovibex-logo.jpg",
-        width: 800,
-        height: 800,
-        alt: "InfoVibex Trader Official Logo",
+        url: "/images/infovibex-brand.png",
+        width: 768,
+        height: 768,
+        alt: "InfoVibex Edge market intelligence artwork",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "InfoVibex Trader | We trade, we build worth.",
-    description: "Precision meets market intelligence. Disciplined trading insights & daily levels.",
-    images: ["/images/infovibex-logo.jpg"],
+    title: "InfoVibex Edge | Decode the market. Master the Edge.",
+    description: "Market charts, published daily levels, and historical mapping outcomes.",
+    images: ["/images/infovibex-brand.png"],
   },
   icons: {
-    icon: "/images/infovibex-logo.jpg",
-    apple: "/images/infovibex-logo.jpg",
+    icon: "/images/infovibex-brand.png",
+    apple: "/images/infovibex-brand.png",
   },
 };
 

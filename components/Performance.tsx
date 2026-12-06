@@ -1,65 +1,199 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ShieldCheck,
-  TrendingUp,
-  Filter,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
   BarChart3,
   Calendar,
-  Layers,
-  ArrowUpRight,
-  Info,
+  CheckCircle2,
+  Filter,
+  RefreshCw,
+  XCircle,
 } from "lucide-react";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { getFirebaseFirestore } from "@/lib/firebase/client";
+import { FIRESTORE_COLLECTIONS } from "@/lib/firebase/collections";
+import { dailyLevelToApi } from "@/lib/firebase/public-mappers";
+import type { DailyLevelRecord } from "@/lib/types";
 import {
-  ResponsiveContainer,
-  BarChart,
   Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
+  BarChart,
   CartesianGrid,
   Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
-import {
-  DEMO_PERFORMANCE_RECORDS,
-  DEMO_MONTHLY_PERFORMANCE,
-  HistoricalPerformanceRecord,
-} from "@/lib/demo-data";
+
+type OutcomeStatus = "successful" | "unsuccessful";
+type PerformanceFilter = "ALL" | OutcomeStatus;
+
+interface MappingRecord {
+  id: string;
+  publication_date: string;
+  instrument: string;
+  market_bias: string;
+  entry_zone: string | null;
+  risk_reward: string | null;
+  outcome_status: OutcomeStatus;
+  actual_outcome: string | null;
+  result_points: number | null;
+  realized_return_pct: number | null;
+}
+
+function isSettledMapping(
+  record: DailyLevelRecord
+): record is DailyLevelRecord & { outcome_status: OutcomeStatus } {
+  return (
+    record.outcome_status === "successful" ||
+    record.outcome_status === "unsuccessful"
+  );
+}
+
+interface MonthlyReturn {
+  month: string;
+  returnPct: number;
+}
+
+function calculateMonthlyReturns(records: MappingRecord[]): MonthlyReturn[] {
+  const grouped = new Map<string, number[]>();
+  for (const record of records) {
+    if (record.realized_return_pct === null) continue;
+    const month = record.publication_date.slice(0, 7);
+    const returns = grouped.get(month) || [];
+    returns.push(record.realized_return_pct);
+    grouped.set(month, returns);
+  }
+
+  return Array.from(grouped.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-12)
+    .map(([month, returns]) => ({
+      month: new Intl.DateTimeFormat("en", {
+        month: "short",
+        year: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(`${month}-01T00:00:00Z`)),
+      returnPct:
+        (returns.reduce((balance, value) => balance * (1 + value / 100), 1) - 1) *
+        100,
+    }));
+}
+
+function calculateCumulativeReturn(records: MappingRecord[]): number {
+  return (
+    records
+      .filter((record) => record.realized_return_pct !== null)
+      .sort((a, b) => a.publication_date.localeCompare(b.publication_date))
+      .reduce(
+        (balance, record) => balance * (1 + (record.realized_return_pct || 0) / 100),
+        1
+      ) *
+      100 -
+    100
+  );
+}
 
 export default function Performance() {
-  const [filter, setFilter] = useState<"ALL" | "SUCCESS" | "UNSUCCESSFUL">("ALL");
+  const [records, setRecords] = useState<MappingRecord[]>([]);
+  const [filter, setFilter] = useState<PerformanceFilter>("ALL");
+  const [loading, setLoading] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadRecords = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const snapshot = await getDocs(
+        query(
+          collection(getFirebaseFirestore(), FIRESTORE_COLLECTIONS.dailyLevels),
+          where("status", "==", "published")
+        )
+      );
+      const mappings: MappingRecord[] = snapshot.docs
+        .map((document) => dailyLevelToApi(document.id, document.data()))
+        .filter(isSettledMapping)
+        .sort((a, b) => b.publication_date.localeCompare(a.publication_date))
+        .map((record) => ({
+          id: record.id,
+          publication_date: record.publication_date,
+          instrument: record.instrument,
+          market_bias: record.market_bias,
+          entry_zone: record.entry_zone,
+          risk_reward: record.risk_reward,
+          outcome_status: record.outcome_status,
+          actual_outcome: record.actual_outcome,
+          result_points: record.result_points,
+          realized_return_pct: record.realized_return_pct,
+        }));
+      setRecords(mappings);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load mapping history."
+      );
+      setRecords([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+    void loadRecords();
+  }, [loadRecords]);
 
-  const filteredRecords = useMemo(() => {
-    if (filter === "ALL") return DEMO_PERFORMANCE_RECORDS;
-    return DEMO_PERFORMANCE_RECORDS.filter((r) => r.status === filter);
-  }, [filter]);
+  const filteredRecords = useMemo(
+    () => {
+      if (filter !== "ALL") {
+        return records
+          .filter((record) => record.outcome_status === filter)
+          .slice(0, 10);
+      }
 
-  // Derived metrics from the demo dataset
-  const totalRecords = DEMO_PERFORMANCE_RECORDS.length;
-  const successfulRecords = DEMO_PERFORMANCE_RECORDS.filter((r) => r.status === "SUCCESS").length;
-  const demoAccuracy = ((successfulRecords / totalRecords) * 100).toFixed(1);
+      return (["successful", "unsuccessful"] as const)
+        .flatMap((status) =>
+          records
+            .filter((record) => record.outcome_status === status)
+            .slice(0, 10)
+        )
+        .sort((a, b) => b.publication_date.localeCompare(a.publication_date));
+    },
+    [filter, records]
+  );
+  const monthlyReturns = useMemo(
+    () => calculateMonthlyReturns(records),
+    [records]
+  );
+  const successCount = records.filter(
+    (record) => record.outcome_status === "successful"
+  ).length;
+  const successRate = records.length
+    ? ((successCount / records.length) * 100).toFixed(1)
+    : null;
+  const totalPoints = records.reduce(
+    (sum, record) => sum + (record.result_points || 0),
+    0
+  );
+  const pointsRecorded = records.some((record) => record.result_points !== null);
+  const returnRecords = records.filter(
+    (record) => record.realized_return_pct !== null
+  );
+  const cumulativeReturn = calculateCumulativeReturn(returnRecords);
 
   return (
     <section
       id="performance"
-      aria-label="Nifty Trend Lock Performance & Methodology"
+      aria-label="Historical mapping performance"
       className="py-10 sm:py-16 lg:py-20 bg-background-alt relative border-t border-white/5 scroll-mt-20 sm:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-gold-950/40 border border-gold-500/30 text-gold-400 text-[10px] sm:text-xs font-mono tracking-widest uppercase mb-3">
             <BarChart3 className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>ANALYTICAL RIGOUR & HISTORICAL AUDIT</span>
+            <span>HISTORICAL MAPPING AUDIT</span>
           </div>
           <h2 className="text-2xl xs:text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             THE NIFTY TREND LOCK
@@ -68,126 +202,85 @@ export default function Performance() {
             Structure. Strategy. Precision.
           </p>
           <p className="mt-3 sm:mt-4 text-xs sm:text-base text-neutral-400 leading-relaxed font-light">
-            A systematic methodology engineered to isolate high-conviction market regimes,
-            filter psychological noise, and enforce disciplined risk-to-reward ratios.
+            Published market mappings and their recorded outcomes, maintained by the research desk.
           </p>
         </div>
 
-        {/* Methodology Transparency Disclaimer Banner */}
-        <aside aria-label="Methodology Verification Notice" className="mb-8 sm:mb-10 p-4 rounded-2xl bg-[#121212] border border-amber-500/30 text-xs text-neutral-300 shadow-terminal">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-start gap-2.5 sm:gap-3">
-              <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <div className="text-[11px] sm:text-xs leading-relaxed">
-                <span className="text-amber-300 font-bold uppercase font-mono tracking-wider mr-1.5">
-                  TRANSPARENT METHODOLOGY NOTE:
-                </span>
-                The performance statistics, trade table records, and monthly returns presented in this section
-                represent a demonstration dataset. Actual operational performance figures must be supplied,
-                audited, and verified by the client prior to commercial deployment.
-              </div>
-            </div>
-            <span className="self-start sm:self-auto px-2.5 py-0.5 sm:px-3 sm:py-1 rounded bg-amber-500/20 text-amber-300 text-[9px] sm:text-[10px] font-mono font-bold tracking-widest uppercase border border-amber-500/40 whitespace-nowrap">
-              DEMO DATASET
-            </span>
+        {error && (
+          <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+            {error}
           </div>
-        </aside>
+        )}
 
-        {/* Top 4 Benchmark Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mb-8 sm:mb-10">
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-[#101010] border border-gold-500/30 shadow-gold-subtle">
-            <span className="text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider block">
-              Demo Accuracy
-            </span>
-            <div className="text-2xl sm:text-4xl font-display font-black text-white mt-1.5 flex flex-wrap items-baseline gap-1.5">
-              <span>{demoAccuracy}%</span>
-              <span className="text-[10px] sm:text-xs font-mono text-bull font-bold">
-                ({successfulRecords}/{totalRecords})
+          {[
+            {
+              label: "Settled Mappings",
+              value: String(records.length),
+              detail: "Published outcomes",
+              color: "text-white",
+            },
+            {
+              label: "Success Rate",
+              value: successRate === null ? "--" : `${successRate}%`,
+              detail: records.length ? `${successCount} successful` : "No results recorded",
+              color: "text-bull",
+            },
+            {
+              label: "Cumulative Return",
+              value: returnRecords.length ? `${cumulativeReturn >= 0 ? "+" : ""}${cumulativeReturn.toFixed(2)}%` : "--",
+              detail: returnRecords.length ? "Compounded from recorded returns" : "No returns recorded",
+              color: cumulativeReturn >= 0 ? "text-gold-400" : "text-bear",
+            },
+            {
+              label: "Net Points",
+              value: pointsRecorded ? `${totalPoints >= 0 ? "+" : ""}${totalPoints.toLocaleString("en-IN")}` : "--",
+              detail: "Where entered by the desk",
+              color: totalPoints >= 0 ? "text-white" : "text-bear",
+            },
+          ].map((metric) => (
+            <div key={metric.label} className="p-3.5 sm:p-5 rounded-2xl bg-[#101010] border border-white/10">
+              <span className="text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider block">
+                {metric.label}
               </span>
+              <div className={`text-2xl sm:text-4xl font-display font-black mt-1.5 ${metric.color}`}>
+                {metric.value}
+              </div>
+              <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-1 truncate">
+                {metric.detail}
+              </p>
             </div>
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-1 truncate">
-              10 sample sessions
-            </p>
-          </div>
-
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-[#101010] border border-white/10">
-            <span className="text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider block">
-              Avg Risk / Reward
-            </span>
-            <div className="text-2xl sm:text-4xl font-display font-black text-gold-400 mt-1.5">
-              1 : 3.1
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-1 truncate">
-              Min 1:2.0 standard
-            </p>
-          </div>
-
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-[#101010] border border-white/10">
-            <span className="text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider block">
-              Demo Points
-            </span>
-            <div className="text-2xl sm:text-4xl font-display font-black text-white mt-1.5">
-              +2,420
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-1 truncate">
-              Cumulative sample
-            </p>
-          </div>
-
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-[#101010] border border-white/10">
-            <span className="text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider block">
-              Max Drawdown
-            </span>
-            <div className="text-2xl sm:text-4xl font-display font-black text-bear mt-1.5">
-              -3.4%
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-1 truncate">
-              Strict 1R cap
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* Monthly Performance Chart (Recharts) - Resilient with Client-Only Mount & Explicit Height */}
         <div className="p-4 sm:p-6 lg:p-8 rounded-2xl bg-[#101010] border border-white/10 mb-8 sm:mb-10 shadow-terminal">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-white/10">
             <div>
               <div className="flex items-center gap-2 text-[10px] sm:text-xs font-mono text-gold-400 uppercase tracking-wider">
                 <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>MONTHLY PERFORMANCE OVERVIEW (ILLUSTRATIVE DEMO)</span>
+                <span>RECORDED MONTHLY RETURNS</span>
               </div>
               <h3 className="text-lg sm:text-xl font-display font-bold text-white mt-1">
-                Sample Monthly Return Profile (%)
+                Monthly Return Profile (%)
               </h3>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
-              <span className="w-2.5 h-2.5 rounded bg-gradient-to-t from-gold-600 to-gold-400 inline-block flex-shrink-0" />
-              <span>Net Monthly Return %</span>
+              <span className="w-2.5 h-2.5 rounded bg-gold-500 inline-block flex-shrink-0" />
+              <span>Compounded realized return</span>
             </div>
           </div>
 
-          {/* Chart Viewport - Explicit min-height and robust fallback */}
           <div className="w-full min-h-[260px] h-[260px] sm:h-[300px] relative">
-            {isMounted ? (
+            {loading ? (
+              <div className="w-full h-full flex items-center justify-center text-xs font-mono text-neutral-400">
+                Loading recorded outcomes...
+              </div>
+            ) : monthlyReturns.length && isMounted ? (
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
-                <BarChart
-                  data={DEMO_MONTHLY_PERFORMANCE}
-                  margin={{ top: 15, right: 10, left: -20, bottom: 5 }}
-                >
+                <BarChart data={monthlyReturns} margin={{ top: 15, right: 10, left: -20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
-                  <XAxis
-                    dataKey="month"
-                    stroke="#555"
-                    tick={{ fill: "#888", fontSize: 10, fontFamily: "monospace" }}
-                    interval={0}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    stroke="#555"
-                    tick={{ fill: "#888", fontSize: 10, fontFamily: "monospace" }}
-                    unit="%"
-                    tickLine={false}
-                    axisLine={false}
-                  />
+                  <XAxis dataKey="month" stroke="#555" tick={{ fill: "#888", fontSize: 10, fontFamily: "monospace" }} tickLine={false} />
+                  <YAxis stroke="#555" tick={{ fill: "#888", fontSize: 10, fontFamily: "monospace" }} unit="%" tickLine={false} axisLine={false} />
                   <Tooltip
                     cursor={{ fill: "rgba(255,255,255,0.04)" }}
                     contentStyle={{
@@ -198,159 +291,107 @@ export default function Performance() {
                       fontFamily: "monospace",
                       fontSize: "11px",
                     }}
-                    formatter={(value: any) => [`+${value}%`, "Monthly Net Return"]}
+                    formatter={(value) => [`${Number(value).toFixed(2)}%`, "Monthly Return"]}
                   />
-                  <Bar
-                    dataKey="returnPct"
-                    radius={[4, 4, 0, 0]}
-                    isAnimationActive={true}
-                    animationDuration={600}
-                  >
-                    {DEMO_MONTHLY_PERFORMANCE.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={entry.returnPct >= 20 ? "#D4AF37" : "#B8860B"}
-                      />
+                  <Bar dataKey="returnPct" radius={[4, 4, 0, 0]}>
+                    {monthlyReturns.map((entry) => (
+                      <Cell key={entry.month} fill={entry.returnPct >= 0 ? "#D4AF37" : "#EA3943"} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#141414] rounded-xl border border-white/5">
-                <span className="text-xs font-mono text-gold-400 animate-pulse">
-                  Loading performance metrics chart...
+              <div className="w-full h-full flex items-center justify-center bg-[#141414] rounded-xl border border-white/5 px-4 text-center">
+                <span className="text-xs font-mono text-neutral-400">
+                  No verified return data is available yet. Add settled outcomes to published Firestore daily levels to populate this audit.
                 </span>
               </div>
             )}
           </div>
-          <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono mt-3 text-right">
-            Hypothetical demo returns compiled for interface preview.
-          </p>
         </div>
 
-        {/* Historical Performance Table with Filter Controls */}
         <div className="rounded-2xl bg-[#101010] border border-white/10 overflow-hidden shadow-terminal">
-          {/* Table Toolbar */}
           <div className="p-4 sm:p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-base sm:text-lg font-display font-bold text-white">
                 Historical Mappings Audit Log
               </h3>
               <p className="text-xs text-neutral-400">
-                Granular trade setups mapped before market execution with recorded outcomes.
+                Latest 10 successful and latest 10 unsuccessful mappings.
               </p>
             </div>
-
-            {/* Filter Buttons - Wrap cleanly on mobile */}
             <div className="flex flex-wrap items-center gap-1.5 bg-[#181818] p-1 rounded-xl border border-white/10 max-w-full">
               <span className="text-xs text-neutral-500 px-1.5 flex items-center gap-1">
                 <Filter className="w-3 h-3 flex-shrink-0" />
                 <span className="hidden sm:inline">Filter:</span>
               </span>
+              {([
+                ["ALL", `All (${records.length})`],
+                ["successful", `Successful (${successCount})`],
+                ["unsuccessful", `Unsuccessful (${records.length - successCount})`],
+              ] as [PerformanceFilter, string][]).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setFilter(value)}
+                  className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg transition-all ${
+                    filter === value
+                      ? "bg-gold-500 text-black shadow-sm"
+                      : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
               <button
                 type="button"
-                onClick={() => setFilter("ALL")}
-                className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg transition-all ${
-                  filter === "ALL"
-                    ? "bg-gold-500 text-black shadow-sm"
-                    : "text-neutral-400 hover:text-white"
-                }`}
+                onClick={loadRecords}
+                aria-label="Refresh mapping history"
+                className="p-1.5 text-neutral-400 hover:text-white"
               >
-                All ({totalRecords})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("SUCCESS")}
-                className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg transition-all ${
-                  filter === "SUCCESS"
-                    ? "bg-bull text-black shadow-sm"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                Won ({successfulRecords})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("UNSUCCESSFUL")}
-                className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg transition-all ${
-                  filter === "UNSUCCESSFUL"
-                    ? "bg-bear text-white shadow-sm"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                Lost ({totalRecords - successfulRecords})
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               </button>
             </div>
           </div>
 
-          {/* Table Content */}
           <div className="overflow-x-auto w-full no-scrollbar">
             <table className="w-full text-left text-xs font-mono min-w-[640px]">
               <thead className="bg-[#151515] text-neutral-400 uppercase tracking-wider text-[10px] sm:text-[11px] border-b border-white/5">
                 <tr>
                   <th className="py-3 px-3 sm:px-6">Date</th>
                   <th className="py-3 px-3">Instrument</th>
-                  <th className="py-3 px-3">Predicted</th>
+                  <th className="py-3 px-3">Bias</th>
                   <th className="py-3 px-3">Planned Zone</th>
                   <th className="py-3 px-3">Actual Outcome</th>
-                  <th className="py-3 px-3">Result</th>
-                  <th className="py-3 px-3">R:R</th>
+                  <th className="py-3 px-3">Points</th>
+                  <th className="py-3 px-3">Return</th>
                   <th className="py-3 px-3 sm:px-6 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-neutral-200">
-                {filteredRecords.map((rec) => (
-                  <tr
-                    key={rec.id}
-                    className="hover:bg-white/[0.02] transition-colors"
-                  >
-                    <td className="py-3.5 px-3 sm:px-6 text-neutral-400 whitespace-nowrap">
-                      {rec.date}
-                    </td>
-                    <td className="py-3.5 px-3 font-bold text-white whitespace-nowrap">
-                      {rec.instrument}
-                    </td>
-                    <td className="py-3.5 px-3 whitespace-nowrap">
-                      {rec.predictedDirection === "BULLISH" ? (
-                        <span className="px-2 py-0.5 rounded bg-bull/15 text-bull border border-bull/30 font-bold text-[10px]">
-                          BULLISH
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded bg-bear/15 text-bear border border-bear/30 font-bold text-[10px]">
-                          BEARISH
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-3 text-neutral-300 whitespace-nowrap">
-                      {rec.entryZone}
-                    </td>
-                    <td className="py-3.5 px-3 text-neutral-300">
-                      {rec.actualOutcome}
+                {filteredRecords.map((record) => (
+                  <tr key={record.id} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="py-3.5 px-3 sm:px-6 text-neutral-400 whitespace-nowrap">{record.publication_date}</td>
+                    <td className="py-3.5 px-3 font-bold text-white whitespace-nowrap">{record.instrument}</td>
+                    <td className="py-3.5 px-3 whitespace-nowrap">{record.market_bias}</td>
+                    <td className="py-3.5 px-3 text-neutral-300 whitespace-nowrap">{record.entry_zone || "--"}</td>
+                    <td className="py-3.5 px-3 text-neutral-300">{record.actual_outcome || "--"}</td>
+                    <td className="py-3.5 px-3 whitespace-nowrap font-bold">
+                      {record.result_points === null ? "--" : `${record.result_points > 0 ? "+" : ""}${record.result_points}`}
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap font-bold">
-                      <span
-                        className={
-                          rec.resultPoints.startsWith("+")
-                            ? "text-bull"
-                            : "text-bear"
-                        }
-                      >
-                        {rec.resultPoints}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-3 text-gold-400 whitespace-nowrap font-bold">
-                      {rec.riskReward}
+                      {record.realized_return_pct === null ? "--" : `${record.realized_return_pct > 0 ? "+" : ""}${record.realized_return_pct}%`}
                     </td>
                     <td className="py-3.5 px-3 sm:px-6 text-right whitespace-nowrap">
-                      {rec.status === "SUCCESS" ? (
+                      {record.outcome_status === "successful" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-bull/15 text-bull text-[10px] font-bold border border-bull/30">
                           <CheckCircle2 className="w-3 h-3 flex-shrink-0" />
-                          <span>SUCCESS</span>
+                          SUCCESSFUL
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-bear/15 text-bear text-[10px] font-bold border border-bear/30">
                           <XCircle className="w-3 h-3 flex-shrink-0" />
-                          <span>STOPPED</span>
+                          STOPPED
                         </span>
                       )}
                     </td>
@@ -359,9 +400,13 @@ export default function Performance() {
               </tbody>
             </table>
           </div>
-
+          {!loading && filteredRecords.length === 0 && (
+            <div className="p-8 text-center text-xs font-mono text-neutral-400">
+              No settled mappings match this filter. Add a verified outcome to a published Firestore daily level.
+            </div>
+          )}
           <div className="p-3 sm:p-4 bg-[#141414] border-t border-white/5 text-center text-[10px] sm:text-[11px] font-mono text-neutral-400">
-            Swipe table horizontally to inspect all metrics • Showing {filteredRecords.length} records
+            Showing {filteredRecords.length} mappings (up to 10 per outcome)
           </div>
         </div>
       </div>

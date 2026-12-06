@@ -5,6 +5,7 @@
 
 # Testing
 /coverage
+/private-backups/
 
 # Next.js
 /.next/
@@ -15,14 +16,35 @@
 
 # Misc
 .DS_Store
+Thumbs.db
 *.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+*.credentials
 
-# Local env files
-.env*.local
-.env
+# Local environment files (keep the example template trackable)
+.env*
+!.env.example
+
+# Firebase service-account credentials
+*-firebase-adminsdk-*.json
+*service-account*.json
+*serviceaccount*.json
+/credentials/
+/secrets/
+/.secrets/
 
 # Vercel
-.vercel
+/.vercel/
+
+# Local Firebase state and build caches
+/.firebase/
+/.turbo/
+*.log
 
 # TypeScript
 *.tsbuildinfo

@@ -1,75 +1,15 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   TrendingUp,
   Shield,
   ArrowRight,
   ChevronDown,
   Sparkles,
-  Award,
   Activity,
   Compass,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
-
-// Animated counter component with SSR-safe initial value
-function Counter({
-  from = 0,
-  to,
-  suffix = "",
-  decimals = 0,
-  duration = 2,
-}: {
-  from?: number;
-  to: number;
-  suffix?: string;
-  decimals?: number;
-  duration?: number;
-}) {
-  // Start with target `to` so content is immediately visible even before JS / hydration
-  const [count, setCount] = useState(to);
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReduced) {
-      setCount(to);
-      return;
-    }
-
-    // Run smooth increment on client after mount
-    setCount(from);
-    let start = 0;
-    const end = duration * 1000;
-    const intervalTime = 30;
-    const steps = end / intervalTime;
-    const increment = (to - from) / steps;
-
-    const timer = setInterval(() => {
-      start += intervalTime;
-      setCount((prev) => {
-        const next = prev + increment;
-        if (next >= to) {
-          clearInterval(timer);
-          return to;
-        }
-        return next;
-      });
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, [from, to, duration, prefersReduced]);
-
-  return (
-    <span>
-      {count.toFixed(decimals)}
-      {suffix}
-    </span>
-  );
-}
 
 export default function Hero() {
   return (
@@ -149,7 +89,7 @@ export default function Hero() {
           <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-br from-gold-400 via-gold-600 to-neutral-900 border border-gold-500/40 shadow-gold-glow overflow-hidden">
             <Image
               src={SITE_CONFIG.logoUrl}
-              alt="InfoVibex Trader Official Emblem"
+              alt="InfoVibex Edge Official Emblem"
               width={128}
               height={128}
               priority
@@ -214,82 +154,6 @@ export default function Hero() {
           <div className="flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
             <span className="tracking-wider">RISK MANAGEMENT</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Premium Statistics Strip Below Hero (Clearly marked as DEMO) */}
-      <div className="relative z-[2] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12 w-full">
-        <div className="relative p-0.5 rounded-2xl bg-gradient-to-r from-gold-500/20 via-white/10 to-gold-500/20 shadow-terminal">
-          <div className="bg-[#0e0e0e]/95 backdrop-blur-xl rounded-[15px] p-4 sm:p-6 border border-white/5">
-            {/* Demo Watermark Ribbon - Stacks cleanly on mobile without overflowing */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10 text-[10px] sm:text-xs font-mono text-neutral-400">
-              <span className="flex items-center gap-2 text-gold-400 font-semibold tracking-wider">
-                <Award className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
-                <span>NIFTY TREND LOCK™ BENCHMARKS</span>
-              </span>
-              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[9px] sm:text-[10px] uppercase font-bold tracking-widest">
-                DEMONSTRATION DATA
-              </span>
-            </div>
-
-            {/* 4 Key Statistics Cards - Clean grid without overflow */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
-              {/* Stat 1 */}
-              <div className="p-3 sm:p-4 rounded-xl bg-white/[0.02] border border-white/5 sm:border-transparent sm:bg-transparent text-left">
-                <div className="text-xl sm:text-3xl lg:text-4xl font-display font-extrabold text-white tracking-tight flex flex-wrap items-baseline gap-1.5">
-                  <Counter to={92.5} decimals={1} suffix="%" />
-                  <span className="text-bull text-[10px] sm:text-xs font-mono px-1 py-0.2 rounded bg-bull/10 border border-bull/30">
-                    +0.8%
-                  </span>
-                </div>
-                <div className="text-[11px] sm:text-sm font-medium text-neutral-300 mt-1">
-                  Trend Lock Accuracy
-                </div>
-                <div className="text-[10px] sm:text-[11px] font-mono text-neutral-500 mt-0.5">
-                  Demonstration model metric
-                </div>
-              </div>
-
-              {/* Stat 2 */}
-              <div className="p-3 sm:p-4 rounded-xl bg-white/[0.02] border border-white/5 sm:border-transparent sm:bg-transparent text-left">
-                <div className="text-xl sm:text-3xl lg:text-4xl font-display font-extrabold text-white tracking-tight">
-                  <Counter to={250} suffix="+" />
-                </div>
-                <div className="text-[11px] sm:text-sm font-medium text-neutral-300 mt-1">
-                  Successful Mappings
-                </div>
-                <div className="text-[10px] sm:text-[11px] font-mono text-neutral-500 mt-0.5">
-                  Illustrative sample outcomes
-                </div>
-              </div>
-
-              {/* Stat 3 */}
-              <div className="p-3 sm:p-4 rounded-xl bg-white/[0.02] border border-white/5 sm:border-transparent sm:bg-transparent text-left">
-                <div className="text-xl sm:text-3xl lg:text-4xl font-display font-extrabold text-gold-400 tracking-tight">
-                  Daily
-                </div>
-                <div className="text-[11px] sm:text-sm font-medium text-neutral-300 mt-1">
-                  Market Analysis
-                </div>
-                <div className="text-[10px] sm:text-[11px] font-mono text-neutral-500 mt-0.5">
-                  Pre-open 08:45 AM lock
-                </div>
-              </div>
-
-              {/* Stat 4 */}
-              <div className="p-3 sm:p-4 rounded-xl bg-white/[0.02] border border-white/5 sm:border-transparent sm:bg-transparent text-left">
-                <div className="text-xl sm:text-3xl lg:text-4xl font-display font-extrabold text-white tracking-tight">
-                  <Counter to={10} suffix="K+" />
-                </div>
-                <div className="text-[11px] sm:text-sm font-medium text-neutral-300 mt-1">
-                  Community Members
-                </div>
-                <div className="text-[10px] sm:text-[11px] font-mono text-neutral-500 mt-0.5">
-                  Target network reach
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

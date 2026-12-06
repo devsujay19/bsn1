@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ShieldAlert,
   ArrowUp,
-  Mail,
   Send,
   MessageSquare,
   ShieldCheck,
@@ -31,13 +30,10 @@ export default function Footer() {
           <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-bear flex-shrink-0 mt-0.5" />
           <div className="space-y-1.5 sm:space-y-2 leading-relaxed">
             <h4 className="text-white font-mono text-[11px] sm:text-xs uppercase font-bold tracking-wider flex items-center gap-2">
-              <span>STATUTORY RISK DISCLOSURE & SEBI COMPLIANCE NOTICE</span>
+              <span>TRADING RISK DISCLOSURE</span>
             </h4>
             <p className="text-[10px] sm:text-xs text-neutral-400 font-light">
               {SITE_CONFIG.disclaimers.generalRisk}
-            </p>
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 font-mono">
-              Hypothetical or simulated performance results have inherent limitations. No representation is being made that any account will or is likely to achieve profits or losses similar to those shown.
             </p>
           </div>
         </div>
@@ -69,8 +65,7 @@ export default function Footer() {
             </div>
 
             <p className="text-xs text-neutral-400 max-w-sm leading-relaxed font-light">
-              International-standard financial trading authority, market intelligence research desk,
-              and proprietary Nifty Trend Lock™ analytical ecosystem.
+              Market information, desk-published daily levels, and historical mapping outcomes for educational use.
             </p>
 
             <div className="pt-2 text-xs font-mono text-neutral-500">
@@ -100,8 +95,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#trade-mappings" className="hover:text-gold-300 transition-colors">
-                  Historical Trade Mappings
+                <Link href="#performance" className="hover:text-gold-300 transition-colors">
+                  Historical Mapping Audit
                 </Link>
               </li>
               <li>
@@ -142,33 +137,40 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="#contact" className="hover:text-gold-300 transition-colors">
-                  Institutional Admissions
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin-demo" className="text-gold-400/80 hover:text-gold-300 transition-colors">
-                  Admin Demo Portal &rarr;
+                  WhatsApp & Telegram Channels
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Col 5: Desk Contact Placeholders */}
+          {/* Col 5: Community Channels */}
           <div>
             <h5 className="text-white font-mono uppercase tracking-wider text-xs font-bold mb-4">
-              Desk Contact
+              Join Our Channels
             </h5>
             <ul className="space-y-2.5 text-xs font-mono">
-              <li className="text-neutral-300">{SITE_CONFIG.contact.supportEmail}</li>
-              <li className="text-neutral-500">{SITE_CONFIG.contact.deskHours}</li>
-              <li className="text-neutral-500">{SITE_CONFIG.contact.location}</li>
-              <li className="pt-2">
-                <Link
-                  href="#contact"
-                  className="inline-block px-3 py-1.5 rounded-lg bg-gold-500/10 border border-gold-500/30 text-gold-300 hover:bg-gold-500 hover:text-black font-sans font-bold text-xs transition-all"
-                >
-                  Submit VIP Enquiry &rarr;
+              <li>
+                <Link href="#contact" className="flex items-center gap-2 text-neutral-300 hover:text-emerald-300 transition-colors">
+                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                  WhatsApp
                 </Link>
+              </li>
+              <li>
+                <Link href="#contact" className="flex items-center gap-2 text-neutral-300 hover:text-sky-300 transition-colors">
+                  <Send className="w-3.5 h-3.5 text-sky-400" />
+                  Telegram
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://www.youtube.com/@MdErshadAlam-x5g"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-neutral-300 transition-colors hover:text-red-300"
+                >
+                  <Youtube className="w-3.5 h-3.5 text-red-500" />
+                  YouTube Channel
+                </a>
               </li>
             </ul>
           </div>

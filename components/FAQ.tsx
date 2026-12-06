@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HelpCircle, ChevronDown, AlertTriangle } from "lucide-react";
-import { DEMO_FAQS } from "@/lib/demo-data";
+import { FAQS } from "@/lib/content-data";
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -35,7 +35,7 @@ export default function FAQ() {
 
         {/* Accordion List */}
         <div className="space-y-3 sm:space-y-4">
-          {DEMO_FAQS.map((faq, index) => {
+          {FAQS.map((faq, index) => {
             const isOpen = openIndex === index;
             const isRiskQuestion = faq.question.includes("guarantee trading profits");
 

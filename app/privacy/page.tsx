@@ -5,8 +5,8 @@ import { ArrowLeft, ShieldCheck, Lock } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
 
 export const metadata = {
-  title: "Privacy Policy | InfoVibex Trader",
-  description: "Official privacy policy and data governance disclosure for InfoVibex Trader.",
+  title: "Privacy Policy | InfoVibex Edge",
+  description: "Official privacy policy and data governance disclosure for InfoVibex Edge.",
 };
 
 export default function PrivacyPage() {
@@ -50,52 +50,52 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs font-mono text-neutral-500 mt-2">
-            Last Updated: November 2026 • Governing Law: Republic of India
+            Data handling for this website and its community links.
           </p>
         </div>
 
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">1. Introduction</h2>
           <p>
-            InfoVibex Trader (&quot;we,&quot; &quot;our,&quot; or &quot;the Brand&quot;) respects the confidentiality of all visitors, subscribers, and community members. This Privacy Policy details how we collect, store, and process personal data when you interact with our website, join our trading community, or submit enquiries to our strategy desk.
+            InfoVibex Edge (&quot;we,&quot; &quot;our,&quot; or &quot;the Brand&quot;) respects the confidentiality of visitors and community members. This policy explains what happens when you browse the website or follow links to our external community channels.
           </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">2. Information We Collect</h2>
           <p>
-            We collect personal information solely when voluntarily provided by you through our contact forms or community access channels. This includes:
+            If you submit the contact form, we collect your name, email address, optional phone number and subject, and the message you provide. Enquiry records are stored in Firebase Firestore and are accessible only to the site operator.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-neutral-400">
-            <li>Full Name</li>
-            <li>Email Address</li>
-            <li>Telephone or WhatsApp contact number (optional)</li>
-            <li>Enquiry subjects and specific message content</li>
+            <li>Contact details and message content submitted through the enquiry form</li>
+            <li>WhatsApp account and phone details according to WhatsApp&apos;s policies</li>
+            <li>Telegram account details according to Telegram&apos;s policies</li>
+            <li>Technical request information used to operate and rate-limit the contact form</li>
           </ul>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-lg font-display font-bold text-white">3. Security and Storage (Supabase Backend)</h2>
+          <h2 className="text-lg font-display font-bold text-white">3. Stored Enquiry Records</h2>
           <p>
-            Contact submissions are stored in an encrypted PostgreSQL database hosted via Supabase with active Row-Level Security (RLS). Public users are permitted solely to insert valid contact submissions; no unauthorized or public entity can query, read, update, or delete your information.
+            Enquiries submitted through the website are retained in Firebase Firestore so the site operator can respond. Records may be deleted from the Firebase Console when they are no longer needed.
           </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">4. No Sale of Personal Data</h2>
           <p>
-            InfoVibex Trader does not sell, rent, monetize, or disclose your contact details to third-party telemarketers, brokers, or external advertising syndicates. Your data is strictly utilized to respond to your direct queries.
+            We do not sell or rent stored enquiry records. Information shared with WhatsApp or Telegram is subject to those platforms&apos; own data practices.
           </p>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-lg font-display font-bold text-white">5. Contact Our Privacy Officer</h2>
+          <h2 className="text-lg font-display font-bold text-white">5. Data Requests</h2>
           <p>
-            For inquiries regarding your stored records or requests for data deletion, please contact our desk at:
+            For questions about an existing enquiry record or a deletion request, use one of the official community links on the main page.
           </p>
-          <div className="p-4 rounded-xl bg-[#121212] border border-white/10 font-mono text-xs text-gold-300">
-            {SITE_CONFIG.contact.supportEmail}
-          </div>
+          <Link href="/#contact" className="inline-flex p-4 rounded-xl bg-[#121212] border border-white/10 font-mono text-xs text-gold-300 hover:text-gold-200">
+            WhatsApp and Telegram channels
+          </Link>
         </section>
       </main>
     </div>

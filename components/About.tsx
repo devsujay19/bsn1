@@ -7,8 +7,6 @@ import {
   Activity,
   Shield,
   Award,
-  CheckCircle,
-  TrendingUp,
   UserCheck,
   Quote,
 } from "lucide-react";
@@ -18,7 +16,7 @@ export default function About() {
   return (
     <section
       id="about"
-      aria-label="About InfoVibex Trader & Philosophy"
+      aria-label="About InfoVibex Edge & Philosophy"
       className="py-10 sm:py-16 lg:py-20 bg-background relative border-t border-white/5 scroll-mt-20 sm:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -135,54 +133,45 @@ export default function About() {
               &ldquo;{SITE_CONFIG.motto}&rdquo;
             </p>
             <div className="mt-3 sm:mt-4 px-3 sm:px-4 py-2 rounded-xl bg-[#161616] border border-white/5 text-[11px] sm:text-xs text-neutral-400 max-w-xs">
-              Registered Trading Authority Brand Framework • India & International Markets
+              Market research, published levels, and recorded mapping outcomes
             </div>
           </div>
 
-          {/* Right: Trader / Strategist Profile Desk (Editable Placeholders) */}
+          {/* Right: Market research approach */}
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-[10px] sm:text-xs font-mono text-gold-400 uppercase tracking-wider mb-2">
                 <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 flex-shrink-0" />
-                <span>CHIEF MARKET STRATEGIST PROFILE</span>
-                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-neutral-400">
-                  Client Profile Template
-                </span>
+                <span>MARKET RESEARCH APPROACH</span>
               </div>
               <h4 className="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-white">
-                Head of Market Intelligence & Quantitative Analysis
+                Structured levels. Transparent outcomes.
               </h4>
-              <p className="text-[11px] sm:text-xs font-mono text-neutral-400 mt-1">
-                Founder & Lead Analyst • InfoVibex Trader
+              <p className="text-sm text-neutral-400 mt-2 leading-relaxed">
+                Review current market levels published by the research desk, then compare them with the outcomes recorded after each session.
               </p>
 
               <div className="relative mt-4 sm:mt-6 p-4 sm:p-5 rounded-2xl bg-[#161616] border border-white/5">
                 <Quote className="w-6 h-6 sm:w-8 sm:h-8 text-gold-500/20 absolute top-3 right-3" />
                 <p className="text-xs sm:text-sm lg:text-base text-neutral-300 italic leading-relaxed">
-                  &ldquo;Trading is not about guessing the future. It is about understanding where market
-                  imbalances reside, mapping the high-probability path of institutional money, and having
-                  the absolute emotional discipline to act only when our parameters align.&rdquo;
+                  &ldquo;Plan each market view with clear levels, defined risk, and an auditable record of what followed.&rdquo;
                 </p>
               </div>
 
               <div className="mt-4 sm:mt-6 grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 text-xs font-mono">
                 <div className="p-3 rounded-xl bg-black/40 border border-white/5">
-                  <div className="text-neutral-500 uppercase text-[10px]">Methodology</div>
-                  <div className="text-white font-bold mt-0.5 text-xs sm:text-sm">Nifty Trend Lock™</div>
+                  <div className="text-neutral-500 uppercase text-[10px]">Market data</div>
+                  <div className="text-white font-bold mt-0.5 text-xs sm:text-sm">Manual updates</div>
                 </div>
                 <div className="p-3 rounded-xl bg-black/40 border border-white/5">
-                  <div className="text-neutral-500 uppercase text-[10px]">Core Specialization</div>
-                  <div className="text-white font-bold mt-0.5 text-xs sm:text-sm">Index Derivatives</div>
+                  <div className="text-neutral-500 uppercase text-[10px]">Daily levels</div>
+                  <div className="text-white font-bold mt-0.5 text-xs sm:text-sm">Firebase</div>
                 </div>
                 <div className="p-3 rounded-xl bg-black/40 border border-white/5 xs:col-span-2 sm:col-span-1">
-                  <div className="text-neutral-500 uppercase text-[10px]">Ethos</div>
-                  <div className="text-gold-400 font-bold mt-0.5 text-xs sm:text-sm">Zero Speculation</div>
+                  <div className="text-neutral-500 uppercase text-[10px]">Mapping audit</div>
+                  <div className="text-gold-400 font-bold mt-0.5 text-xs sm:text-sm">Recorded outcomes</div>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/5 text-[10px] sm:text-[11px] font-mono text-neutral-500">
-              Note: Professional bio, qualifications, and certifications will be populated with the client&apos;s verified credentials prior to final publication.
             </div>
           </div>
         </div>

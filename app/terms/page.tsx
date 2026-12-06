@@ -5,7 +5,7 @@ import { ArrowLeft, AlertTriangle, ShieldAlert } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
 
 export const metadata = {
-  title: "Terms & Conditions & Risk Disclaimer | InfoVibex Trader",
+  title: "Terms & Conditions & Risk Disclaimer | InfoVibex Edge",
   description: "Official terms of service, statutory risk disclosures, and educational usage parameters.",
 };
 
@@ -50,7 +50,7 @@ export default function TermsPage() {
             Terms & Conditions & Risk Disclaimer
           </h1>
           <p className="text-xs font-mono text-neutral-500 mt-2">
-            Official Regulatory Notice • Strictly Educational & Market Intelligence Purpose
+            Educational Market Information • Risk Disclosure
           </p>
         </div>
 
@@ -61,26 +61,26 @@ export default function TermsPage() {
             <span>Substantial Risk Warning Regarding Derivatives & Options Trading</span>
           </div>
           <p className="leading-relaxed">
-            Trading financial instruments including equities, index futures, and options carries substantial risk of loss and is not suitable for all investors. You may lose all or more than your initial capital investment. InfoVibex Trader DOES NOT provide guaranteed returns, investment advisory, or portfolio management services.
+            Trading financial instruments including equities, index futures, and options carries substantial risk of loss and is not suitable for all investors. You may lose all or more than your initial capital investment. InfoVibex Edge DOES NOT provide guaranteed returns, investment advisory, or portfolio management services.
           </p>
         </div>
 
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">1. Nature of Content</h2>
           <p>
-            All market levels, commentary, Nifty Trend Lock analyses, and educational resources published by InfoVibex Trader are shared exclusively for market intelligence demonstration and technical educational evaluation. No statement on this website constitutes financial, legal, tax, or investment advice.
+            Market levels, commentary, Nifty Trend Lock analyses, and other resources published by InfoVibex Edge are provided for market information and education. No statement on this website constitutes financial, legal, tax, or investment advice.
           </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">2. No Guarantee of Profits</h2>
           <p>
-            Past performance, hypothetical historical mapping outcomes, and demonstration audit datasets do not represent a guarantee or warranty of future trading results. Every market session presents unique volatility, liquidity shifts, and macroeconomic uncertainty.
+            Past performance and historical mapping outcomes do not represent a guarantee or warranty of future trading results. Every market session presents unique volatility, liquidity shifts, and macroeconomic uncertainty.
           </p>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-lg font-display font-bold text-white">3. User Responsibility & SEBI Compliance</h2>
+          <h2 className="text-lg font-display font-bold text-white">3. User Responsibility & Regulatory Obligations</h2>
           <p>
             Market participants are entirely responsible for their own investment and execution decisions. You should seek independent counsel from an authorized SEBI-registered Investment Adviser before engaging in active trading operations in Indian or international capital markets.
           </p>
@@ -89,13 +89,9 @@ export default function TermsPage() {
         <section className="space-y-4">
           <h2 className="text-lg font-display font-bold text-white">4. Intellectual Property</h2>
           <p>
-            The InfoVibex Trader brand emblem, official logo, official tagline (&quot;We trade, we build worth&quot;), and proprietary Nifty Trend Lock™ terminology are intellectual property of InfoVibex Trader. Unauthorized reproduction or commercial redistribution is strictly prohibited.
+            The InfoVibex Edge brand emblem, official logo, official tagline (&quot;Decode the market. Master the Edge.&quot;), and proprietary Nifty Trend Lock™ terminology are intellectual property of InfoVibex Edge. Unauthorized reproduction or commercial redistribution is strictly prohibited.
           </p>
         </section>
-
-        <div className="pt-6 border-t border-white/10 text-xs font-mono text-neutral-500">
-          Official Registered Address: Mumbai & Bangalore, India • InfoVibex Trader Desk
-        </div>
       </main>
     </div>
   );

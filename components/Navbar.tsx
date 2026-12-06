@@ -10,8 +10,7 @@ import { SITE_CONFIG } from "@/lib/config";
 const NAV_LINKS = [
   { name: "Home", href: "#hero" },
   { name: "Daily Levels", href: "#daily-levels" },
-  { name: "Performance", href: "#performance" },
-  { name: "Trade Mappings", href: "#trade-mappings" },
+  { name: "Mapping Audit", href: "#performance" },
   { name: "About", href: "#about" },
   { name: "VIP Membership", href: "#vip" },
   { name: "FAQ", href: "#faq" },
@@ -63,12 +62,6 @@ export default function Navbar() {
           Nifty Trend Lock™ Suite
         </span>
         <span className="text-neutral-600 hidden xs:inline">•</span>
-        <Link
-          href="/admin-demo"
-          className="text-gold-400/90 hover:text-gold-300 underline underline-offset-2 transition-colors font-medium"
-        >
-          Admin Demo &rarr;
-        </Link>
       </aside>
 
       {/* Main Sticky Navbar - Always has solid dark background so content never bleeds through */}
@@ -102,24 +95,24 @@ export default function Navbar() {
                     INFOVIBEX
                   </span>
                   <span className="text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded bg-gold-500/10 text-gold-400 border border-gold-500/30 font-semibold tracking-widest whitespace-nowrap">
-                    TRADER
+                    EDGE
                   </span>
                 </div>
-                <span className="text-[9px] text-muted-foreground tracking-widest font-mono hidden sm:block truncate">
-                  WE TRADE, WE BUILD WORTH.
+                <span className="hidden max-w-[300px] whitespace-normal break-words text-[9px] leading-tight tracking-widest font-mono text-muted-foreground sm:block">
+                  {SITE_CONFIG.tagline.toUpperCase()}
                 </span>
               </div>
             </Link>
 
             {/* Center: Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-1 bg-[#101010]/80 p-1.5 rounded-full border border-white/10 backdrop-blur-md">
+            <nav className="hidden 2xl:flex shrink-0 flex-nowrap items-center gap-1 whitespace-nowrap bg-[#101010]/80 p-1.5 rounded-full border border-white/10 backdrop-blur-md">
               {NAV_LINKS.map((link) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`relative px-3.5 py-1.5 text-xs font-medium tracking-wide rounded-full transition-all duration-200 ${
+                    className={`relative shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium tracking-wide rounded-full transition-all duration-200 ${
                       isActive
                         ? "text-gold-300 font-semibold"
                         : "text-neutral-400 hover:text-white"
@@ -132,14 +125,14 @@ export default function Navbar() {
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
-                    <span className="relative z-10">{link.name}</span>
+                    <span className="relative z-10 whitespace-nowrap">{link.name}</span>
                   </Link>
                 );
               })}
             </nav>
 
             {/* Right: Desktop Action CTAs */}
-            <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
+            <div className="hidden 2xl:flex items-center gap-2.5 flex-shrink-0">
               <Link
                 href="#community"
                 className="px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/5 border border-white/10 rounded-lg transition-all"
@@ -150,18 +143,18 @@ export default function Navbar() {
                 href="#contact"
                 className="relative group overflow-hidden px-3.5 py-2 text-xs font-bold text-black bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600 rounded-lg shadow-gold-subtle hover:shadow-gold-glow transition-all duration-300 flex items-center gap-1.5"
               >
-                <span>Contact Us</span>
+                <span>Join Channels</span>
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
             </div>
 
             {/* Mobile Actions: Clean Compact CTA + Touch-friendly Hamburger */}
-            <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+            <div className="flex 2xl:hidden items-center gap-2 flex-shrink-0">
               <Link
                 href="#contact"
                 className="hidden xs:inline-flex items-center justify-center px-2.5 py-1.5 min-h-[36px] text-[11px] font-bold text-black bg-gradient-to-r from-gold-400 to-gold-500 rounded-lg shadow-gold-subtle"
               >
-                Contact
+                Channels
               </Link>
               <button
                 type="button"
@@ -183,7 +176,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="lg:hidden border-t border-white/10 bg-[#0a0a0a] px-4 py-5 shadow-2xl overflow-hidden"
+              className="2xl:hidden border-t border-white/10 bg-[#0a0a0a] px-4 py-5 shadow-2xl overflow-hidden"
             >
               <nav className="flex flex-col gap-1.5">
                 {NAV_LINKS.map((link) => (
@@ -210,7 +203,7 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full text-center py-2.5 px-4 text-xs font-bold text-black bg-gradient-to-r from-gold-400 to-gold-500 rounded-lg shadow-gold-subtle min-h-[40px] flex items-center justify-center"
                   >
-                    Contact & VIP Enquiry
+                    WhatsApp & Telegram
                   </Link>
                 </div>
               </nav>

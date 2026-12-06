@@ -51,7 +51,7 @@ export default function Community() {
           </h2>
           <p className="mt-3 sm:mt-4 text-xs sm:text-base text-neutral-400 leading-relaxed font-light">
             Connect with a community focused on market intelligence, strategy, and disciplined trading.
-            Join thousands of traders aligning their market perspectives.
+            Share market perspectives and discuss disciplined trading.
           </p>
         </div>
 
@@ -193,7 +193,7 @@ export default function Community() {
             <div>
               <div className="flex flex-col sm:flex-row gap-3 mb-3">
                 <Link
-                  href="#contact"
+                  href="#vip"
                   className="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600 hover:opacity-95 text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-gold-subtle hover:shadow-gold-glow transition-all"
                 >
                   <span>EXPLORE VIP MEMBERSHIP</span>
@@ -213,7 +213,7 @@ export default function Community() {
               <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-400 justify-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
                 <span>
-                  VIP Access is granted via enquiry vetting. No public auto-billing.
+                  VIP access is granted after review. No public auto-billing.
                 </span>
               </div>
             </div>
@@ -239,9 +239,11 @@ export default function Community() {
               <p className="text-xs text-neutral-300 leading-relaxed mb-6">
                 The official <strong>{showPendingModal}</strong> destination URL has not yet been set in{" "}
                 <code className="text-gold-300 bg-black/60 px-1.5 py-0.5 rounded font-mono">
-                  lib/config.ts
-                </code>
-                . In accordance with strict development requirements, external join links remain safe and disabled until verified by the client.
+                  {showPendingModal === "whatsapp"
+                    ? "NEXT_PUBLIC_WHATSAPP_URL"
+                    : "NEXT_PUBLIC_TELEGRAM_URL"}
+                </code>{" "}
+                environment variable. The link remains disabled until it is configured.
               </p>
               <div className="flex gap-3">
                 <Link
@@ -249,7 +251,7 @@ export default function Community() {
                   onClick={() => setShowPendingModal(null)}
                   className="flex-1 py-2.5 px-4 rounded-lg bg-gold-500 text-black font-bold text-xs"
                 >
-                  Contact Desk Instead
+                  View Channel Links
                 </Link>
                 <button
                   type="button"

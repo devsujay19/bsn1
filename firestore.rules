@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /daily_levels/{documentId} {
+      allow get, list: if resource.data.status == "published";
+      allow create, update, delete: if false;
+    }
+
+    match /market_updates/{documentId} {
+      allow get, list: if resource.data.status == "published";
+      allow create, update, delete: if false;
+    }
+
+    match /contact_enquiries/{documentId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
